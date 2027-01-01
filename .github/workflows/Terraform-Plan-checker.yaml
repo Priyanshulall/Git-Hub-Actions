@@ -5,33 +5,45 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "terraform/**"
+      - ".github/workflows/Terraform-Plan-checker.yaml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "terraform/**"
+      - ".github/workflows/Terraform-Plan-checker.yaml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   terraform-check:
-
-    # Select the machine
+    name: Terraform Validation and Plan
     runs-on: ubuntu-latest
 
-    # Default directory for shell commands
     defaults:
       run:
         working-directory: terraform
 
     steps:
-      # Download repository code
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      # Install Terraform
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
 
-      # Execute Terraform commands
       - name: Terraform Init
-        run: terraform init -backend=false
+        run: terraform init -backend=false -input=false
 
       - name: Terraform Validate
         run: terraform validate
 
       - name: Terraform Plan
-        run: terraform plan
+        run: terraform plan -input=false
